@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="da" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0284c7" />
+  <title>Dagsseddel – Team</title>
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #eef2f6;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #0284c7;
+      --accent-text: #ffffff;
+      --ok: #15803d;
+      --warn: #b45309;
+      --bad: #b91c1c;
+      color-scheme: light;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1118;
+      --surface: #131c26;
+      --surface-2: #1b2735;
+      --text: #e6edf5;
+      --muted: #94a3b8;
+      --border: #2a3a4d;
+      --accent: #38bdf8;
+      --accent-text: #06131d;
+      --ok: #4ade80;
+      --warn: #fbbf24;
+      --bad: #f87171;
+      color-scheme: dark;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.4;
+    }
+
+    .app {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      position: sticky;
+      top: 8px;
+      z-index: 20;
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .timer {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .chip {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .chip.ok { color: var(--ok); }
+    .chip.warn { color: var(--warn); }
+
+    select, input, button {
+      min-height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font: inherit;
+      padding: 0 12px;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    button.icon-btn {
+      width: 44px;
+      padding: 0;
+      font-size: 1.1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .stamp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto auto;
+      gap: 8px;
+    }
+
+    @media (max-width: 600px) {
+      .stamp-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .stamp-grid .span-2 {
+        grid-column: span 2;
+      }
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 600px) {
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .kpi {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .kpi small { display: block; color: var(--muted); font-size: 0.75rem; }
+    .kpi strong { font-size: 1.05rem; }
+    .eff-ok { color: var(--ok); }
+    .eff-warn { color: var(--warn); }
+    .eff-bad { color: var(--bad); }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .task-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      min-height: 44px;
+    }
+
+    .task-row.is-active {
+      border-color: var(--accent);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+
+    .task-card { font-weight: 700; white-space: nowrap; }
+    .task-meta { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; }
+    .task-cat {
+      font-size: 0.75rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      color: #fff;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .task-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .task-time { font-weight: 700; white-space: nowrap; }
+    .task-resume { min-height: 36px; padding: 0 10px; font-size: 0.8rem; }
+
+    details.section > summary {
+      cursor: pointer;
+      font-weight: 700;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .row-flex { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .grow { flex: 1 1 160px; }
+
+    dialog.modal {
+      width: min(640px, calc(100% - 20px));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--text);
+      padding: 16px;
+    }
+
+    dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
+    .modal-body { display: flex; flex-direction: column; gap: 14px; margin-top: 10px; }
+    .list-box { display: flex; flex-direction: column; gap: 6px; }
+    .list-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    @media print {
+      :root, html[data-theme="dark"], html[data-theme="light"] {
+        --bg: #ffffff;
+        --surface: #ffffff;
+        --surface-2: #f8fafc;
+        --text: #000000;
+        --muted: #334155;
+        --border: #94a3b8;
+        --accent: #000000;
+        color-scheme: light;
+      }
+      * { box-shadow: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { background: #fff !important; color: #000 !important; }
+      .topbar-right, .task-resume, .stamp-card, dialog, [data-no-print] { display: none !important; }
+      .task-row { grid-template-columns: auto minmax(0, 1fr) auto; break-inside: avoid; }
+      .task-desc { white-space: normal; overflow: visible; }
+      .task-cat { color: #000 !important; background: #e2e8f0 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-left">
+        <select id="colleagueSelect" aria-label="Vælg kollega"></select>
+        <span id="liveTimer" class="timer">00:00:00</span>
+        <span id="syncChip" class="chip">Lokal</span>
+      </div>
+      <div class="topbar-right">
+        <button type="button" id="shiftToggleBtn" class="primary">Mød ind</button>
+        <button type="button" id="themeQuickBtn" class="icon-btn" title="Skift dag/nat">🌙</button>
+        <button type="button" id="settingsBtn" class="icon-btn" title="Indstillinger">⚙️</button>
+      </div>
+    </header>
+
+    <section class="card stamp-card">
+      <h2 class="card-title">
+        <span>Arbejdskort-stempelur</span>
+        <span id="cardTimer">00:00:00</span>
+      </h2>
+      <div class="stamp-grid">
+        <input id="cardInput" type="text" placeholder="Arbejdskort nr. (f.eks. 4821)" />
+        <select id="categorySelect" aria-label="Opgavekategori"></select>
+        <input id="descInput" class="span-2" type="text" placeholder="Kort note / opgave (valgfri)" />
+        <button type="button" id="startCardBtn" class="primary">Start kort</button>
+        <button type="button" id="stopCardBtn">Stop</button>
+      </div>
+    </section>
+
+    <section class="kpis">
+      <div class="kpi"><small>Netto (est.)</small><strong id="kpiNet">0,00 t</strong></div>
+      <div class="kpi"><small>Norm i dag</small><strong id="kpiNorm">7,75 t</strong></div>
+      <div class="kpi"><small>Registreret</small><strong id="kpiReg">0,00 t</strong></div>
+      <div class="kpi"><small>Effektivitet</small><strong id="kpiEff" class="eff-warn">0,0%</strong></div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">
+        <span>Dagens arbejdskort</span>
+        <span id="dateLabel"></span>
+      </h2>
+      <div id="taskList" class="task-list"></div>
+    </section>
+
+    <details class="card section" data-no-print>
+      <summary><span>Eksport &amp; print</span><span>▾</span></summary>
+      <div class="row-flex" style="margin-top:10px;">
+        <button type="button" id="syncNowBtn" class="primary">Send til Sheets nu</button>
+        <button type="button" id="printBtn">Print / Gem A4 PDF</button>
+        <button type="button" id="resetDayBtn">Nulstil dag</button>
+      </div>
+    </details>
+  </div>
+
+  <dialog id="settingsDialog" class="modal">
+    <div class="row-flex" style="justify-content:space-between;">
+      <strong style="font-size:1.05rem;">Indstillinger</strong>
+      <button type="button" id="closeSettingsBtn">Luk</button>
+    </div>
+    <div class="modal-body">
+      <div>
+        <div class="card-title">Google Apps Script Web App URL (/exec)</div>
+        <div class="row-flex" style="margin-top:6px;">
+          <input id="webhookInput" class="grow" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+          <button type="button" id="saveWebhookBtn" class="primary">Gem</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="card-title">Tema (Dag / Nat)</div>
+        <div class="row-flex" style="margin-top:6px;">
+          <select id="themeModeSelect" class="grow">
+            <option value="auto">Auto (07:00–19:00)</option>
+            <option value="light">Dag</option>
+            <option value="dark">Nat</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <div class="card-title">Kollegaer (synkroniserer faner i Sheets)</div>
+        <div id="colleagueList" class="list-box" style="margin-top:6px;"></div>
+        <div class="row-flex" style="margin-top:6px;">
+          <input id="newColleagueInput" class="grow" type="text" placeholder="Nyt kolleganavn" />
+          <button type="button" id="addColleagueBtn">Tilføj</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="card-title">Opgavekategorier</div>
+        <div id="categoryList" class="list-box" style="margin-top:6px;"></div>
+        <div class="row-flex" style="margin-top:6px;">
+          <input id="newCatInput" class="grow" type="text" placeholder="Ny kategori" />
+          <input id="newCatColor" type="color" value="#0284c7" />
+          <button type="button" id="addCatBtn">Tilføj</button>
+          <button type="button" id="resetCatBtn">Standard</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    const KEYS = {
+      colleagues: 'dagsseddel_colleagues_v1',
+      activeColleague: 'dagsseddel_active_colleague_v1',
+      categories: 'dagsseddel_categories_v1',
+      theme: 'dagsseddel_theme_mode_v1',
+      webhook: 'dagsseddel_webhook_url_v1',
+      queue: 'dagsseddel_pending_sync_v1',
+      dayPrefix: 'dagsseddel_day_v1_'
+    };
+
+    const DEFAULT_CATEGORIES = [
+      { id: 'service', label: 'Service', color: '#2563eb' },
+      { id: 'fejlfinding', label: 'Fejlfinding', color: '#d97706' },
+      { id: 'montering', label: 'Montering', color: '#7c3aed' },
+      { id: 'klargoring', label: 'Klargøring', color: '#059669' },
+      { id: 'korsel', label: 'Kørsel', color: '#475569' },
+      { id: 'rengoring', label: 'Rengøring', color: '#0d9488' },
+      { id: 'vaerksted_butik', label: 'Værksted/butik', color: '#4f46e5' },
+      { id: 'vinteropbevaring', label: 'Vinteropbevaring', color: '#0284c7' }
+    ];
+
+    const todayStr = () => new Date().toISOString().slice(0, 10);
+    const fmtHMS = (sec) => {
+      const s = Math.max(0, Math.floor(sec));
+      const h = String(Math.floor(s / 3600)).padStart(2, '0');
+      const m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+      const r = String(s % 60).padStart(2, '0');
+      return `${h}:${m}:${r}`;
+    };
+    const fmtHHMM = (d = new Date()) => d.toTimeString().slice(0, 5);
+    const normHoursForDate = (dateStr) => {
+      const day = new Date(`${dateStr}T12:00:00`).getDay();
+      if (day === 0 || day === 6) return 0;
+      return day === 5 ? 5.75 : 7.75;
+    };
+    const fixedBreakMinutes = (dateStr) => {
+      const day = new Date(`${dateStr}T12:00:00`).getDay();
+      return (day === 0 || day === 6) ? 0 : 45;
+    };
+    const escapeHtml = (v) => String(v || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+    function loadJson(key, fallback) {
+      try {
+        const val = JSON.parse(localStorage.getItem(key) || 'null');
+        return val ?? fallback;
+      } catch { return fallback; }
+    }
+    function saveJson(key, val) {
+      localStorage.setItem(key, JSON.stringify(val));
+    }
+
+    let colleagues = loadJson(KEYS.colleagues, ['Asmus']);
+    let activeColleague = localStorage.getItem(KEYS.activeColleague) || colleagues[0] || 'Asmus';
+    if (!colleagues.includes(activeColleague)) {
+      colleagues.unshift(activeColleague);
+      saveJson(KEYS.colleagues, colleagues);
+    }
+
+    let categories = loadJson(KEYS.categories, DEFAULT_CATEGORIES);
+    let webhookUrl = localStorage.getItem(KEYS.webhook) || '';
+    let pendingQueue = loadJson(KEYS.queue, []);
+
+    function defaultDayState() {
+      return {
+        date: todayStr(),
+        clockedInAt: null,
+        clockedOutAt: null,
+        accumulatedShiftSec: 0,
+        activeCardId: null,
+        cards: []
+      };
+    }
+
+    function dayStorageKey(colleague = activeColleague, date = todayStr()) {
+      return `${KEYS.dayPrefix}${encodeURIComponent(colleague)}_${date}`;
+    }
+
+    let dayState = loadJson(dayStorageKey(), defaultDayState());
+
+    function saveDay(syncMode = 'live') {
+      saveJson(dayStorageKey(), dayState);
+      render();
+      queueSync({
+        action: 'sync',
+        mode: syncMode,
+        ...buildSheetPayload()
+      });
+    }
+
+    function buildSheetPayload() {
+      const nowSec = Math.floor(Date.now() / 1000);
+      const shiftSec = (dayState.accumulatedShiftSec || 0) + (dayState.clockedInAt ? (nowSec - dayState.clockedInAt) : 0);
+      const pauseMin = fixedBreakMinutes(dayState.date);
+      const nettoTimer = Math.max(0, Number((shiftSec / 3600).toFixed(2)));
+      const normTimer = normHoursForDate(dayState.date);
+      const fleks = Number((nettoTimer - normTimer).toFixed(2));
+      const regSec = dayState.cards.reduce((sum, c) => sum + (c.seconds || 0) + (c.runningSince ? (nowSec - c.runningSince) : 0), 0);
+      const registreretTimer = Number((regSec / 3600).toFixed(2));
+      const d = new Date(`${dayState.date}T12:00:00`);
+      const ugedag = d.toLocaleDateString('da-DK', { weekday: 'long' });
+
+      return {
+        colleague: activeColleague,
+        dato: dayState.date,
+        ugedag,
+        modt: dayState.firstIn || '',
+        gaet: dayState.clockedInAt ? '' : (dayState.lastOut || ''),
+        pauseMin,
+        nettoTimer,
+        normTimer,
+        fleks,
+        registreretTimer
+      };
+    }
+
+    function queueSync(payload) {
+      if (!webhookUrl) return;
+      pendingQueue.push({ id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, payload });
+      saveJson(KEYS.queue, pendingQueue);
+      flushQueue();
+    }
+
+    async function flushQueue() {
+      const chip = document.getElementById('syncChip');
+      if (!webhookUrl) {
+        chip.textContent = 'Ingen URL';
+        chip.className = 'chip';
+        return;
+      }
+      if (!pendingQueue.length) {
+        chip.textContent = 'Synkroniseret';
+        chip.className = 'chip ok';
+        return;
+      }
+      chip.textContent = `Kø (${pendingQueue.length})`;
+      chip.className = 'chip warn';
+
+      const remaining = [];
+      for (const item of pendingQueue) {
+        try {
+          await fetch(webhookUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(item.payload)
+          });
+        } catch {
+          remaining.push(item);
+        }
+      }
+      pendingQueue = remaining;
+      saveJson(KEYS.queue, pendingQueue);
+      chip.textContent = pendingQueue.length ? `Kø (${pendingQueue.length})` : 'Synkroniseret';
+      chip.className = pendingQueue.length ? 'chip warn' : 'chip ok';
+    }
+
+    function resolveTheme(mode) {
+      if (mode === 'light' || mode === 'dark') return mode;
+      const h = new Date().getHours();
+      return (h >= 7 && h < 19) ? 'light' : 'dark';
+    }
+
+    function applyTheme(mode = localStorage.getItem(KEYS.theme) || 'auto') {
+      const eff = resolveTheme(mode);
+      document.documentElement.setAttribute('data-theme', eff);
+      document.getElementById('themeQuickBtn').textContent = eff === 'dark' ? '☀️' : '🌙';
+      document.getElementById('themeModeSelect').value = mode;
+    }
+
+    function startCard(cardNum, categoryLabel, desc = '') {
+      const num = String(cardNum || '').trim();
+      if (!num) return;
+      const nowSec = Math.floor(Date.now() / 1000);
+
+      if (!dayState.clockedInAt) {
+        dayState.clockedInAt = nowSec;
+        if (!dayState.firstIn) dayState.firstIn = fmtHHMM();
+      }
+
+      dayState.cards.forEach(c => {
+        if (c.runningSince) {
+          c.seconds = (c.seconds || 0) + (nowSec - c.runningSince);
+          c.runningSince = null;
+        }
+      });
+
+      const entry = {
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        card: num,
+        category: categoryLabel || categories[0]?.label || 'Service',
+        desc: desc.trim(),
+        seconds: 0,
+        runningSince: nowSec
+      };
+      dayState.cards.unshift(entry);
+      dayState.activeCardId = entry.id;
+      saveDay('live');
+    }
+
+    function stopCard() {
+      const nowSec = Math.floor(Date.now() / 1000);
+      dayState.cards.forEach(c => {
+        if (c.runningSince) {
+          c.seconds = (c.seconds || 0) + (nowSec - c.runningSince);
+          c.runningSince = null;
+        }
+      });
+      dayState.activeCardId = null;
+      saveDay('live');
+    }
+
+    function toggleShift() {
+      const nowSec = Math.floor(Date.now() / 1000);
+      if (dayState.clockedInAt) {
+        stopCard();
+        dayState.accumulatedShiftSec = (dayState.accumulatedShiftSec || 0) + (nowSec - dayState.clockedInAt);
+        dayState.clockedInAt = null;
+        dayState.lastOut = fmtHHMM();
+        saveDay('final');
+      } else {
+        dayState.clockedInAt = nowSec;
+        if (!dayState.firstIn) dayState.firstIn = fmtHHMM();
+        saveDay('live');
+      }
+    }
+
+    function render() {
+      const nowSec = Math.floor(Date.now() / 1000);
+      const shiftSec = (dayState.accumulatedShiftSec || 0) + (dayState.clockedInAt ? (nowSec - dayState.clockedInAt) : 0);
+      document.getElementById('liveTimer').textContent = fmtHMS(shiftSec);
+      document.getElementById('shiftToggleBtn').textContent = dayState.clockedInAt ? 'Gå hjem' : 'Mød ind';
+      document.getElementById('dateLabel').textContent = dayState.date;
+
+      const sel = document.getElementById('colleagueSelect');
+      sel.innerHTML = colleagues.map(c => `<option value="${escapeHtml(c)}" ${c === activeColleague ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('');
+
+      const catSel = document.getElementById('categorySelect');
+      const prevCat = catSel.value;
+      catSel.innerHTML = categories.map(c => `<option value="${escapeHtml(c.label)}">${escapeHtml(c.label)}</option>`).join('');
+      if (categories.some(c => c.label === prevCat)) catSel.value = prevCat;
+
+      const activeCard = dayState.cards.find(c => c.runningSince);
+      const activeSec = activeCard ? (activeCard.seconds || 0) + (nowSec - activeCard.runningSince) : 0;
+      document.getElementById('cardTimer').textContent = fmtHMS(activeSec);
+
+      const totals = new Map();
+      let totalRegSec = 0;
+      dayState.cards.forEach(c => {
+        const sec = (c.seconds || 0) + (c.runningSince ? (nowSec - c.runningSince) : 0);
+        totalRegSec += sec;
+        totals.set(c.card, (totals.get(c.card) || 0) + sec);
+      });
+
+      const netH = shiftSec / 3600;
+      const normH = normHoursForDate(dayState.date);
+      const regH = totalRegSec / 3600;
+      const eff = netH > 0 ? (regH / netH) * 100 : 0;
+
+      document.getElementById('kpiNet').textContent = `${netH.toFixed(2).replace('.', ',')} t`;
+      document.getElementById('kpiNorm').textContent = `${normH.toFixed(2).replace('.', ',')} t`;
+      document.getElementById('kpiReg').textContent = `${regH.toFixed(2).replace('.', ',')} t`;
+      const effEl = document.getElementById('kpiEff');
+      effEl.textContent = `${eff.toFixed(1).replace('.', ',')}%`;
+      effEl.className = eff >= 85 ? 'eff-ok' : (eff >= 70 ? 'eff-warn' : 'eff-bad');
+
+      const listEl = document.getElementById('taskList');
+      if (!dayState.cards.length) {
+        listEl.innerHTML = '<div class="chip">Ingen arbejdskort stemplet endnu</div>';
+        return;
+      }
+
+      const colorMap = new Map(categories.map(c => [c.label, c.color]));
+      listEl.innerHTML = dayState.cards.map(c => {
+        const isRunning = Boolean(c.runningSince);
+        const cardTotalH = ((totals.get(c.card) || 0) / 3600).toFixed(2).replace('.', ',');
+        const color = colorMap.get(c.category) || '#0284c7';
+        return `
+          <div class="task-row ${isRunning ? 'is-active' : ''}">
+            <span class="task-card">#${escapeHtml(c.card)}</span>
+            <div class="task-meta">
+              <span class="task-cat" style="background:${color}">${escapeHtml(c.category)}</span>
+              <span class="task-desc">${escapeHtml(c.desc || '')}</span>
+            </div>
+            <span class="task-time">${cardTotalH} t</span>
+            <button type="button" class="task-resume" data-resume="${escapeHtml(c.id)}" ${isRunning ? 'disabled' : ''}>
+              ${isRunning ? 'Kører' : 'Genoptag'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-resume]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const orig = dayState.cards.find(x => x.id === btn.dataset.resume);
+          if (orig) startCard(orig.card, orig.category, orig.desc);
+        });
+      });
+    }
+
+    function renderSettingsLists() {
+      document.getElementById('webhookInput').value = webhookUrl;
+
+      const cBox = document.getElementById('colleagueList');
+      cBox.innerHTML = colleagues.map(name => `
+        <div class="list-item">
+          <span style="flex:1;font-weight:600;">${escapeHtml(name)}</span>
+          ${colleagues.length > 1 ? `<button type="button" data-del-col="${escapeHtml(name)}">Fjern</button>` : ''}
+        </div>
+      `).join('');
+
+      cBox.querySelectorAll('[data-del-col]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const name = btn.dataset.delCol;
+          colleagues = colleagues.filter(x => x !== name);
+          saveJson(KEYS.colleagues, colleagues);
+          if (activeColleague === name) {
+            activeColleague = colleagues[0];
+            localStorage.setItem(KEYS.activeColleague, activeColleague);
+            dayState = loadJson(dayStorageKey(), defaultDayState());
+          }
+          queueSync({ action: 'removeColleague', colleague: name });
+          renderSettingsLists();
+          render();
+        });
+      });
+
+      const kBox = document.getElementById('categoryList');
+      kBox.innerHTML = categories.map((cat, idx) => `
+        <div class="list-item">
+          <span style="width:14px;height:14px;border-radius:4px;background:${cat.color};"></span>
+          <span style="flex:1;">${escapeHtml(cat.label)}</span>
+          ${categories.length > 1 ? `<button type="button" data-del-cat="${idx}">Fjern</button>` : ''}
+        </div>
+      `).join('');
+
+      kBox.querySelectorAll('[data-del-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          categories.splice(Number(btn.dataset.delCat), 1);
+          saveJson(KEYS.categories, categories);
+          renderSettingsLists();
+          render();
+        });
+      });
+    }
+
+    document.getElementById('shiftToggleBtn').addEventListener('click', toggleShift);
+    document.getElementById('startCardBtn').addEventListener('click', () => {
+      const cardInput = document.getElementById('cardInput');
+      const descInput = document.getElementById('descInput');
+      startCard(cardInput.value, document.getElementById('categorySelect').value, descInput.value);
+      cardInput.value = '';
+      descInput.value = '';
+    });
+    document.getElementById('stopCardBtn').addEventListener('click', stopCard);
+
+    document.getElementById('colleagueSelect').addEventListener('change', (e) => {
+      activeColleague = e.target.value;
+      localStorage.setItem(KEYS.activeColleague, activeColleague);
+      dayState = loadJson(dayStorageKey(), defaultDayState());
+      render();
+    });
+
+    document.getElementById('themeQuickBtn').addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      localStorage.setItem(KEYS.theme, next);
+      applyTheme(next);
+    });
+
+    document.getElementById('themeModeSelect').addEventListener('change', (e) => {
+      localStorage.setItem(KEYS.theme, e.target.value);
+      applyTheme(e.target.value);
+    });
+
+    const dialog = document.getElementById('settingsDialog');
+    document.getElementById('settingsBtn').addEventListener('click', () => {
+      renderSettingsLists();
+      dialog.showModal();
+    });
+    document.getElementById('closeSettingsBtn').addEventListener('click', () => dialog.close());
+
+    document.getElementById('saveWebhookBtn').addEventListener('click', () => {
+      webhookUrl = document.getElementById('webhookInput').value.trim();
+      localStorage.setItem(KEYS.webhook, webhookUrl);
+      flushQueue();
+    });
+
+    document.getElementById('addColleagueBtn').addEventListener('click', () => {
+      const inp = document.getElementById('newColleagueInput');
+      const name = inp.value.trim();
+      if (!name || colleagues.includes(name)) return;
+      colleagues.push(name);
+      saveJson(KEYS.colleagues, colleagues);
+      activeColleague = name;
+      localStorage.setItem(KEYS.activeColleague, activeColleague);
+      dayState = loadJson(dayStorageKey(), defaultDayState());
+      inp.value = '';
+      queueSync({ action: 'addColleague', colleague: name });
+      renderSettingsLists();
+      render();
+    });
+
+    document.getElementById('addCatBtn').addEventListener('click', () => {
+      const inp = document.getElementById('newCatInput');
+      const label = inp.value.trim();
+      if (!label) return;
+      const color = document.getElementById('newCatColor').value || '#0284c7';
+      categories.push({ id: label.toLowerCase().replace(/[^a-z0-9]+/g, '_'), label, color });
+      saveJson(KEYS.categories, categories);
+      inp.value = '';
+      renderSettingsLists();
+      render();
+    });
+
+    document.getElementById('resetCatBtn').addEventListener('click', () => {
+      categories = structuredClone(DEFAULT_CATEGORIES);
+      saveJson(KEYS.categories, categories);
+      renderSettingsLists();
+      render();
+    });
+
+    document.getElementById('syncNowBtn').addEventListener('click', () => {
+      queueSync({ action: 'sync', mode: 'manual', ...buildSheetPayload() });
+    });
+    document.getElementById('printBtn').addEventListener('click', () => window.print());
+    document.getElementById('resetDayBtn').addEventListener('click', () => {
+      dayState = defaultDayState();
+      saveDay('live');
+    });
+
+    window.addEventListener('online', flushQueue);
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    applyTheme();
+    render();
+    flushQueue();
+    setInterval(render, 1000);
+  </script>
+</body>
+</html>
